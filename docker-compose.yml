@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  bot:
+    build: ./bot
+    container_name: tg_bitrix_bot
+    env_file:
+      - .env
+    restart: unless-stopped
+    ports:
+      - "8080:8080"  # для webhook
+    networks:
+      - bot_network
+    volumes:
+      - ./bot/logs:/app/logs
+
+  nginx:
+    image: nginx:alpine
+    container_name: tg_bot_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl  # SSL-сертификаты
+      - ./nginx/html:/usr/share/nginx/html
+    depends_on:
+      - bot
+    restart: unless-stopped
+    networks:
+      - bot_network
+
+networks:
+  bot_network:
+    driver: bridge
